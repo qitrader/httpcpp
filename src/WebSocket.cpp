@@ -15,9 +15,6 @@
 
 #include "connect.h"
 
-namespace beast = boost::beast;
-namespace http = beast::http;
-namespace websocket = beast::websocket;
 using tcp = boost::asio::ip::tcp;
 using namespace std::chrono_literals;
 
@@ -25,7 +22,12 @@ namespace cpphttp {
 
 WebSocket::WebSocket() {}
 
-WebSocket::WebSocket(const std::string &uri) { this->add_uri(uri); }
+WebSocket::WebSocket(const std::string &uri, const std::map<std::string, std::string>& headers) { this->add_uri(uri); this->m_headers = headers; }
+
+int WebSocket::add_header(const std::string &header_name, const std::string &header_value) {
+  m_headers[header_name] = header_value;
+  return 0;
+}
 
 int WebSocket::add_uri(const std::string &uri) {
   auto parsedURI = boost::urls::parse_uri(uri);
@@ -44,11 +46,13 @@ int WebSocket::add_uri(const std::string &uri) {
 
 asio::awaitable<void> WebSocket::connect() {
   if (m_is_ssl) {
-    m_ws_detail = std::make_unique<WebSocketDetailWSS>(m_host, m_port, m_path);
+    m_ws_detail = std::make_unique<WebSocketDetailWSS>(m_host, m_port, m_path, m_headers);
   } else {
-    m_ws_detail = std::make_unique<WebSocketDetailWS>(m_host, m_port, m_path);
+    m_ws_detail = std::make_unique<WebSocketDetailWS>(m_host, m_port, m_path, m_headers);
   }
   co_await m_ws_detail->connect();
+  co_await m_ws_detail->async_handshake();
+  
   co_return;
 }
 
@@ -92,8 +96,6 @@ asio::awaitable<void> WebSocketDetailWS::connect() {
   auto base_socket = co_await Connect(this->m_host, this->m_port)();
 
   this->m_ws = std::make_unique<beast::websocket::stream<asio::ip::tcp::socket>>(std::move(*base_socket));
-  co_await this->m_ws->async_handshake(this->m_host, this->m_path, boost::asio::use_awaitable);
-
   co_return;
 }
 
@@ -101,8 +103,6 @@ asio::awaitable<void> WebSocketDetailWSS::connect() {
   auto base_socket = co_await ConnectSSL(this->m_host, this->m_port)();
 
   this->m_ws = std::make_unique<beast::websocket::stream<asio::ssl::stream<asio::ip::tcp::socket>>>(std::move(*base_socket));
-
-  co_await this->m_ws->async_handshake(this->m_host, this->m_path, asio::cancel_after(10s));
   co_return;
 }
 

@@ -44,7 +44,3 @@ asio::awaitable<void> Connect::connect_base(asio::ip::tcp::socket &socket) {
 }
 
 }
-
-
-// 2606:4700:4400::ac40:9052
-// 2606:4700:4400::ac40:9052
