@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="1" failures="0" disabled="0" errors="0" time="5.582" timestamp="2025-11-22T23:02:03.489" name="AllTests">
+  <testsuite name="WebSocketTest" tests="1" failures="0" disabled="0" skipped="0" errors="0" time="5.582" timestamp="2025-11-22T23:02:03.489">
+    <testcase name="SSLWebSocketTest" file="tests/test_main.cpp" line="114" status="run" result="completed" time="5.582" timestamp="2025-11-22T23:02:03.489" classname="WebSocketTest" />
+  </testsuite>
+</testsuites>

@@ -73,7 +73,13 @@ class WebSocketDetail : public WebSocketDetailInterface {
       }
     ));
 
-    co_await this->m_ws->async_handshake(this->m_host, this->m_path, boost::asio::use_awaitable);
+    // 构建正确的主机名格式（host:port 或 host）
+    std::string host_header = m_host;
+    if (m_port != 80 && m_port != 443 && m_port != 0) {
+      host_header += ":" + std::to_string(m_port);
+    }
+
+    co_await this->m_ws->async_handshake(host_header, this->m_path, boost::asio::use_awaitable);
   }
 
  protected:
